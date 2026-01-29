@@ -73,6 +73,9 @@ reports/downloads/*
 .env.local
 .env.*.local
 
+# 密钥检测 baseline
+.secrets.baseline
+
 # 依赖
 node_modules/
 
