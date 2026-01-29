@@ -1,0 +1,155 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 虚拟环境
+venv/
+ENV/
+env/
+.venv
+
+# Poetry
+poetry.lock
+dist/
+
+# IDE
+.vscode/
+.idea/
+.cursor/
+.codebuddy/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-workspace
+*.sublime-project
+
+# 测试相关
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.hypothesis/
+*.cover
+.ruff_cache/
+.mypy_cache/
+
+# 报告文件
+reports/html/*
+reports/allure/*
+reports/allure-report/*
+reports/screenshots/*
+reports/videos/*
+reports/traces/*
+reports/har/*
+reports/logs/*
+reports/pytest.log
+reports/downloads/*
+
+# 环境配置
+.env
+.env.local
+.env.*.local
+
+# 依赖
+node_modules/
+
+# 临时文件
+*.tmp
+*.temp
+*.bak
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 缓存
+.cache/
+*.cache
+
+# 调试和诊断脚本（临时文件）
+debug_*.py
+diagnose_*.py
+deep_diagnosis.py
+detailed_debug_test.py
+*_validation_test.py
+*_navigation_*.py
+fix_*.py
+simple_*.py
+minimize_test.py
+manage_python_environments.py
+verify_*.py
+validate_*.py
+
+# 临时报告和文档
+*_REPORT.md
+*_SUMMARY.md
+*_ANALYSIS.md
+*_GUIDE.md
+*_UPGRADE.md
+*_SETUP.md
+EXECUTION_REPORT.md
+FINAL_DIAGNOSIS_REPORT.md
+IMPLEMENTATION_REPORT.md
+NAVIGATION_ISSUE_DIAGNOSIS_REPORT.md
+TROUBLESHOOTING_EXECUTION_REPORT.md
+VERIFICATION_*.md
+COMPLETION_CHECKLIST.md
+
+# 备份文件
+backups/
+*_backup.*
+*.bak
+*.old
+*~
+
+# 调试截图
+debug_*.png
+diagnostic_*.png
+test_captcha.png
+test_*.png
+
+# 环境管理脚本（临时）
+activate_py*.bat
+cleanup_python_env.bat
+manage_env.bat
+upgrade_dependencies.*
+python_env_*.py
+
+# Playwright 生成的代码
+playwright-gen/
+
+# 其他临时文件
+main.py
+*.log
+pytest.ini.bak
+
+# CodeBuddy / Claude Code 临时文件
+.codebuddy/
+.claude/tmp/
+
+# Serena MCP 配置（可选，根据需要保留）
+.serena/

@@ -1,0 +1,5 @@
+username,password,role,description
+admin,password123,admin,超级管理员
+testuser,testpass,user,普通用户
+editor,editpass,editor,编辑人员
+guest,guestpass,guest,访客

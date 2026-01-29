@@ -1,0 +1,98 @@
+[project]
+name = "playwright-python-template"
+version = "0.1.0"
+description = "企业级Playwright + + Pytest UI自动化测试框架"
+requires-python = ">=3.12"
+dependencies = [
+    "allure-pytest>=2.15.3",
+    "asyncpg>=0.31.0",
+    "ddddocr>=1.5.6",
+    "faker>=40.1.2",
+    "httpx>=0.28.1",
+    "loguru>=0.7.3",
+    "opencv-python>=4.13.0.90",
+    "pillow>=12.1.0",
+    "playwright>=1.57.0",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.12.0",
+    "pytest>=9.0.2",
+    "pytest-assume>=2.4.3",
+    "pytest-asyncio>=1.3.0",
+    "pytest-base-url>=2.1.0",
+    "pytest-cov>=7.0.0",
+    "pytest-html>=4.2.0",
+    "pytest-instafail>=0.5.0",
+    "pytest-metadata>=3.1.1",
+    "pytest-picked>=0.5.1",
+    "pytest-playwright>=0.7.2",
+    "pytest-rerunfailures>=16.1",
+    "pytest-timeout>=2.4.0",
+    "pytest-xdist>=3.8.0",
+    "python-dotenv>=1.2.1",
+    "pyyaml>=6.0.3",
+    "redis>=7.1.0",
+    "requests>=2.32.5",
+    "sqlalchemy>=2.0.45",
+    "tenacity>=9.1.2",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.1.0",
+    "ipython>=9.9.0",
+    "mypy>=1.19.1",
+    "pre-commit>=4.5.1",
+    "ruff>=0.14.13",
+]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+addopts = "-v --strict-markers --tb=short --disable-warnings --reruns=2 --reruns-delay=1"
+
+markers = [
+    "smoke: 冒烟测试",
+    "regression: 回归测试",
+    "critical: 核心功能测试",
+    "slow: 慢速测试",
+    "flaky: 不稳定测试",
+    "skip_in_ci: CI中跳过",
+    "login: 登录相关测试",
+    "dashboard: 仪表盘测试",
+    "api: API测试",
+    "e2e: 端到端测试",
+    "unit: 单元测试",
+    "integration: 集成测试",
+    "asyncio: 异步测试",
+]
+
+log_cli = false
+log_cli_level = "INFO"
+log_file = "reports/pytest.log"
+log_file_level = "DEBUG"
+
+# timeout = 300  # 禁用: 与 pytest-asyncio 冲突
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+
+[tool.black]
+line-length = 100
+target-version = ['py312']
+include = '\.pyi?$'
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true

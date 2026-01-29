@@ -1,0 +1,279 @@
+"""AML系统登录页面"""
+
+import asyncio
+import time
+import allure
+from playwright.async_api import Page, expect
+
+from framework.pages.base_page import BasePage
+from framework.utils.logger import get_logger
+from framework.verification.local_ocr_solver import LocalOCRSolver
+
+logger = get_logger(__name__)
+
+
+class AMLLoginPage(BasePage):
+    """AML系统登录页面对象"""
+    
+    # 页面路径
+    PATH = "/#/login"
+    
+    # 定位器
+    USERNAME_INPUT = 'input[placeholder="账号"], [role="textbox"][name="账号"]'
+    PASSWORD_INPUT = 'input[placeholder="密码"], [role="textbox"][name="密码"]'
+    CAPTCHA_INPUT = 'input[placeholder="验证码"], [role="textbox"][name="验证码"]'
+    LOGIN_BUTTON = 'button:has-text("登录")'
+    # 使用更稳健的定位方式定位验证码图片
+    # 通常验证码图片会有特定的src特征或者位于验证码输入框附近
+    # 这里假设它是输入框后面的图片，或者根据原脚本逻辑
+    CAPTCHA_IMAGE = '.login-code img, img[src*="captcha"], img[alt*="验证码"]' 
+    
+    # 错误提示定位
+    ERROR_MESSAGE = '.el-message--error, .error-msg, [role="alert"]'
+    
+    def __init__(self, page: Page) -> None:
+        super().__init__(page)
+        self.captcha_solver = LocalOCRSolver()
+    
+    @allure.step("打开AML登录页面")
+    async def navigate(self) -> None:
+        """导航到登录页面"""
+        # region agent log
+        try:
+            with open(r"f:\projects\playwright-python-template\.cursor\debug.log", "a", encoding="utf-8") as _f:
+                _f.write(
+                    '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H1","location":"aml_login_page.py:navigate:enter",'
+                    f'"message":"navigate start","data":{{"path":"{self.PATH}","timeout_ms":{self.timeout}}},'
+                    f'"timestamp":{int(time.time()*1000)}}}\n'
+                )
+        except Exception:
+            pass
+        try:
+            with open(r"reports/agent_debug.log", "a", encoding="utf-8") as _f2:
+                _f2.write(
+                    '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H1","location":"aml_login_page.py:navigate:enter",'
+                    f'"message":"navigate start","data":{{"path":"{self.PATH}","timeout_ms":{self.timeout}}},'
+                    f'"timestamp":{int(time.time()*1000)}}}\n'
+                )
+        except Exception:
+            pass
+        # endregion
+
+        # 如果长时间无响应，强制终止（抛 TimeoutError 让用例失败并停止后续步骤）
+        try:
+            await asyncio.wait_for(self.goto(self.PATH), timeout=12)
+        except asyncio.TimeoutError as e:
+            try:
+                with open(r"reports/agent_debug.log", "a", encoding="utf-8") as _f2:
+                    _f2.write(
+                        '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H1","location":"aml_login_page.py:navigate:timeout",'
+                        f'"message":"navigate timeout","data":{{"path":"{self.PATH}","hint":"check network/base_url/proxy"}},'
+                        f'"timestamp":{int(time.time()*1000)}}}\n'
+                    )
+            except Exception:
+                pass
+            raise TimeoutError(f"导航超时: {self.PATH}，请检查网络/BASE_URL/代理配置") from e
+
+        # 改为等待用户名输入框出现，比 networkidle 更稳定
+        await asyncio.wait_for(self.wait_for_selector(self.USERNAME_INPUT), timeout=12)
+        logger.info("AML登录页面已加载")
+
+        # region agent log
+        try:
+            with open(r"f:\projects\playwright-python-template\.cursor\debug.log", "a", encoding="utf-8") as _f:
+                _f.write(
+                    '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H1","location":"aml_login_page.py:navigate:exit",'
+                    f'"message":"navigate finished","data":{{"url":"{self.page.url}"}},'
+                    f'"timestamp":{int(time.time()*1000)}}}\n'
+                )
+        except Exception:
+            pass
+        try:
+            with open(r"reports/agent_debug.log", "a", encoding="utf-8") as _f2:
+                _f2.write(
+                    '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H1","location":"aml_login_page.py:navigate:exit",'
+                    f'"message":"navigate finished","data":{{"url":"{self.page.url}"}},'
+                    f'"timestamp":{int(time.time()*1000)}}}\n'
+                )
+        except Exception:
+            pass
+        # endregion
+    
+    @allure.step("登录AML系统 (带重试)")
+    async def login(
+        self,
+        username: str,
+        password: str,
+        max_retries: int = 3
+    ) -> None:
+        """
+        执行登录操作 (包含验证码识别和自动重试)
+        
+        Args:
+            username: 用户名
+            password: 密码
+            max_retries: 最大重试次数
+        """
+        logger.info(f"开始登录流程: {username}")
+        
+        for attempt in range(1, max_retries + 1):
+            logger.info(f"登录尝试第 {attempt} 次")
+
+            # region agent log
+            try:
+                with open(r"f:\projects\playwright-python-template\.cursor\debug.log", "a", encoding="utf-8") as _f:
+                    _f.write(
+                        '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H2","location":"aml_login_page.py:login:attempt",'
+                        f'"message":"login attempt","data":{{"attempt":{attempt},"username":"{username}"}},'
+                        f'"timestamp":{int(time.time()*1000)}}}\n'
+                    )
+            except Exception:
+                pass
+            try:
+                with open(r"reports/agent_debug.log", "a", encoding="utf-8") as _f2:
+                    _f2.write(
+                        '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H2","location":"aml_login_page.py:login:attempt",'
+                        f'"message":"login attempt","data":{{"attempt":{attempt},"username":"{username}"}},'
+                        f'"timestamp":{int(time.time()*1000)}}}\n'
+                    )
+            except Exception:
+                pass
+            # endregion
+            
+            # 1. 填写账号密码
+            await self.fill(self.USERNAME_INPUT, username)
+            await self.fill(self.PASSWORD_INPUT, password)
+            
+            # 2. 识别并填写验证码
+            await self._handle_captcha()
+            
+            # 3. 点击登录
+            await self.click(self.LOGIN_BUTTON)
+
+            # region agent log
+            try:
+                with open(r"f:\projects\playwright-python-template\.cursor\debug.log", "a", encoding="utf-8") as _f:
+                    _f.write(
+                        '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H3","location":"aml_login_page.py:login:post_click",'
+                        f'"message":"clicked login","data":{{"attempt":{attempt}}},'
+                        f'"timestamp":{int(time.time()*1000)}}}\n'
+                    )
+            except Exception:
+                pass
+            try:
+                with open(r"reports/agent_debug.log", "a", encoding="utf-8") as _f2:
+                    _f2.write(
+                        '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H3","location":"aml_login_page.py:login:post_click",'
+                        f'"message":"clicked login","data":{{"attempt":{attempt}}},'
+                        f'"timestamp":{int(time.time()*1000)}}}\n'
+                    )
+            except Exception:
+                pass
+            # endregion
+            
+            # 4. 验证结果
+            try:
+                # 等待以下两种情况之一发生:
+                # A. 登录成功 (URL改变 或 出现仪表盘元素)
+                # B. 登录失败 (出现错误提示)
+                
+                # 使用 race condition 等待
+                # 注意: 这里简化处理，先检查是否有错误提示
+                try:
+                    error_elem = await self.page.wait_for_selector(
+                        self.ERROR_MESSAGE, 
+                        state="visible", 
+                        timeout=3000
+                    )
+                    error_text = await error_elem.text_content()
+                    logger.warning(f"登录失败提示: {error_text}")
+                    
+                    if "验证码" in error_text or "错误" in error_text:
+                        # 验证码错误，刷新验证码并重试
+                        logger.info("验证码可能错误，刷新重试...")
+                        await self._refresh_captcha()
+                        continue
+                    else:
+                        # 其他错误（如密码错误），直接抛出
+                        raise ValueError(f"登录失败: {error_text}")
+                        
+                except Exception as e:
+                    # 如果没有等到错误提示（超时），可能是成功了，检查URL
+                    if "timeout" in str(e).lower():
+                        pass
+                
+                # 检查登录成功状态（避免长时间卡住）
+                if await asyncio.wait_for(self.verify_login_success(), timeout=10):
+                    logger.info("登录成功！")
+                    return
+                
+            except Exception as e:
+                logger.error(f"登录过程异常: {e}")
+                # region agent log
+                try:
+                    with open(r"f:\projects\playwright-python-template\.cursor\debug.log", "a", encoding="utf-8") as _f:
+                        _f.write(
+                            '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H4","location":"aml_login_page.py:login:exception",'
+                            f'"message":"login exception","data":{{"attempt":{attempt},"error":"{str(e).replace(chr(34), chr(39))[:300]}"}},'
+                            f'"timestamp":{int(time.time()*1000)}}}\n'
+                        )
+                except Exception:
+                    pass
+                try:
+                    with open(r"reports/agent_debug.log", "a", encoding="utf-8") as _f2:
+                        _f2.write(
+                            '{"sessionId":"debug-session","runId":"run1","hypothesisId":"H4","location":"aml_login_page.py:login:exception",'
+                            f'"message":"login exception","data":{{"attempt":{attempt},"error":"{str(e).replace(chr(34), chr(39))[:300]}"}},'
+                            f'"timestamp":{int(time.time()*1000)}}}\n'
+                        )
+                except Exception:
+                    pass
+                # endregion
+                if attempt == max_retries:
+                    raise
+        
+        raise Exception(f"登录失败，已重试 {max_retries} 次")
+
+    async def _handle_captcha(self) -> None:
+        """内部方法：处理验证码识别"""
+        # 确保图片可见
+        # 如果定位不到通用选择器，回退到原脚本的 nth(4) 逻辑作为兜底，但需谨慎
+        if not await self.page.is_visible(self.CAPTCHA_IMAGE):
+             logger.warning("未找到通用验证码图片，尝试索引定位...")
+             # 仅作为示例，实际项目中应尽量避免 nth
+             self.CAPTCHA_IMAGE = "img >> nth=4"
+
+        # 识别
+        result = await self.captcha_solver.solve({
+            "type": "image",
+            "page": self.page,
+            "selector": self.CAPTCHA_IMAGE
+        })
+        
+        if result.success:
+            logger.info(f"验证码识别成功: {result.result}")
+            await self.fill(self.CAPTCHA_INPUT, result.result)
+        else:
+            logger.warning("验证码识别失败，尝试输入默认值")
+            await self.fill(self.CAPTCHA_INPUT, "1234")
+
+    async def _refresh_captcha(self) -> None:
+        """刷新验证码"""
+        await self.click(self.CAPTCHA_IMAGE)
+        # 等待图片变化或简单的延时
+        await asyncio.sleep(1)
+
+    async def verify_login_success(self) -> bool:
+        """验证是否登录成功"""
+        # 检查 URL 是否不再包含 login
+        # 或者检查是否存在侧边栏、顶部菜单等
+        try:
+            # 方案1: 检查 URL 变化
+            await expect(self.page).not_to_have_url(f"**{self.PATH}*", timeout=5000)
+            return True
+        except:
+            # 方案2: 检查特定元素
+            # 比如 "退出" 按钮，或者用户信息
+            # 假设登录后有 'div.user-info' 或类似元素
+            # 这里先简单检查URL不包含 login
+             return self.page.url.find("login") == -1

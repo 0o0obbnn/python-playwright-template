@@ -1,0 +1,58 @@
+{
+  "test_users": [
+    {
+      "email": "test@example.com",
+      "password": "Test123456!",
+      "username": "testuser",
+      "role": "user",
+      "first_name": "Test",
+      "last_name": "User"
+    },
+    {
+      "email": "admin@example.com",
+      "password": "Admin123456!",
+      "username": "admin",
+      "role": "admin",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  ],
+  "test_data": {
+    "invalid_emails": [
+      "invalid@example.com",
+      "notexist@test.com",
+      "fake@domain.com"
+    ],
+    "valid_emails": [
+      "user1@test.com",
+      "user2@test.com",
+      "user3@test.com"
+    ],
+    "passwords": [
+      "Password123!",
+      "SecurePass456@",
+      "MyPass789#"
+    ]
+  },
+  "ui_elements": {
+    "timeouts": {
+      "short": 5000,
+      "medium": 15000,
+      "long": 30000
+    },
+    "viewport": {
+      "desktop": {
+        "width": 1920,
+        "height": 1080
+      },
+      "tablet": {
+        "width": 768,
+        "height": 1024
+      },
+      "mobile": {
+        "width": 375,
+        "height": 667
+      }
+    }
+  }
+}
