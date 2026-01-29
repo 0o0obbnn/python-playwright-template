@@ -1,5 +1,6 @@
 """AML系统登录功能测试"""
 
+import os
 import pytest
 import allure
 from playwright.async_api import Page, expect
@@ -24,16 +25,26 @@ class TestAMLLogin:
         3. 自动识别图形验证码（包含识别失败/错误后的自动重试逻辑）
         4. 验证登录成功
         """
+        # 验证环境变量已设置
+        username = os.getenv("TEST_USERNAME", "")
+        password = os.getenv("TEST_PASSWORD", "")
+
+        if not username or not password:
+            pytest.skip(
+                "TEST_USERNAME or TEST_PASSWORD not set in environment. "
+                "Please set these variables in .env file or environment."
+            )
+
         login_page = AMLLoginPage(page)
 
         # 导航
         await login_page.navigate()
 
         # 执行登录 (内部会自动处理 OCR 识别和重试)
-        # 使用录制脚本中的真实凭证进行验证
+        # 使用环境变量中的测试凭证
         await login_page.login(
-            username="111222333111222333",
-            password="Abc12345678",
+            username=username,
+            password=password,
             max_retries=3
         )
 

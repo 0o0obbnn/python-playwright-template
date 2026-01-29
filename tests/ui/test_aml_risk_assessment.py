@@ -1,5 +1,6 @@
 """AML系统 - 风险评估功能测试"""
 
+import os
 import pytest
 import allure
 from playwright.async_api import Page
@@ -41,14 +42,24 @@ class TestAMLRiskAssessment:
         5. 填写表单（基础信息、财务数据、经营地域等）
         6. 保存草稿
         """
+        # 验证环境变量已设置
+        username = os.getenv("TEST_USERNAME", "")
+        password = os.getenv("TEST_PASSWORD", "")
+
+        if not username or not password:
+            pytest.skip(
+                "TEST_USERNAME or TEST_PASSWORD not set in environment. "
+                "Please set these variables in .env file or environment."
+            )
+
         login_page = AMLLoginPage(page)
         risk_page = RiskAssessmentPage(page)
 
         # 1. 登录
         with allure.step("前置条件: 用户登录"):
             await login_page.navigate()
-            # 自动识别验证码，无需手动传入
-            await login_page.login("111222333111222333", "Abc12345678")
+            # 自动识别验证码，使用环境变量中的测试凭证
+            await login_page.login(username, password)
 
         # 2. 导航
         await risk_page.navigate_to_module()
